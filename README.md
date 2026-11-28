@@ -38,21 +38,13 @@
 
 ## アーキテクチャ
 
-```
-                 ┌──────────────┐
-  毎週月 9:00 JST→ │  Scraper     │ 販売サイト巡回 → 画像DL → Bedrockで
-  (EventBridge)  │  (Python)    │ キャラ/地域判定 → S3保存 → DynamoDB登録
-                 └──────┬───────┘
-                        ▼
-   ┌──────────┐   ┌──────────────┐   ┌──────────────┐
-   │ Next.js  │──▶│ API Gateway   │──▶│  API (Java)   │
-   │ (Amplify)│   │ + Cognito JWT │   │  /items 等    │
-   └────┬─────┘   └──────────────┘   └──────┬───────┘
-        │                                    ▼
-        │  画像                       ┌──────────────┐
-        └───────────── CloudFront ◀── │ DynamoDB / S3 │
-                                      └──────────────┘
-```
+![アーキテクチャ図](docs/architecture/architecture.png)
+
+- 実線は利用者からのリクエスト、太線は CloudFront からの画像配信、点線は週次の自動収集（EventBridge Scheduler → scraper）
+- Web は Next.js の静的エクスポートを S3 に置き、CloudFront で配信する（`/images/*` は商品画像バケットへ振り分け）
+- 図は AWS 公式アイコンを同梱した [diagrams](https://diagrams.mingrammer.com/) で生成している。
+  構成を変えたら [`docs/architecture/architecture.py`](docs/architecture/architecture.py) を直して再生成する
+  （手順はスクリプト冒頭のコメント）
 
 ## ディレクトリ構成
 
